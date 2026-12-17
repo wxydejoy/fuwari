@@ -15,7 +15,7 @@ interface Props {
 	class?: string;
 }
 
-const { compact = false, className } = Astro.props;
+const { compact = false, class: className } = Astro.props;
 const currentYear = new Date().getFullYear();
 const version = packageJson.version;
 ---

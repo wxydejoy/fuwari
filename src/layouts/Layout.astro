@@ -519,9 +519,10 @@ function setupLandingTransition() {
 		window.addEventListener('pageswap', writeFlag);
 		return;
 	}
-	const onClick = (e) => {
+	const onClick = (event: Event) => {
+		const e = event as MouseEvent;
 		if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-		const link = e.currentTarget;
+		const link = e.currentTarget as HTMLAnchorElement;
 		if (link.target && link.target !== '_self') return;
 		writeFlag();
 	};

@@ -23,7 +23,7 @@ interface Props {
 	class?: string;
 }
 
-const { links: linksProp, current = "", extra, className } = Astro.props;
+const { links: linksProp, current = "", extra, class: className } = Astro.props;
 
 const links: NavBarLink[] = (linksProp ?? navBarConfig.links).map(
 	(item: NavBarLink | LinkPreset): NavBarLink => {
