@@ -874,3 +874,28 @@ html.vt-taken .dk-reveal {
     animation: none !important;
   }
 }
+
+
+/* Web Interface Guidelines: focus, touch, and typography polish */
+a,
+button,
+[tabindex] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #8ca5ff;
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+.cover-title {
+  text-wrap: balance;
+}
+
+.description {
+  text-wrap: pretty;
+}

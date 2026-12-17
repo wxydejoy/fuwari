@@ -144,6 +144,8 @@ const dimsOf = (u: string) => imageDims[u] ?? imageDims[u.split("?")[0]];
                 if (img.naturalWidth && img.naturalHeight) {
                     link.setAttribute('data-pswp-width', img.naturalWidth.toString());
                     link.setAttribute('data-pswp-height', img.naturalHeight.toString());
+                    img.setAttribute('width', img.naturalWidth.toString());
+                    img.setAttribute('height', img.naturalHeight.toString());
                 }
             };
 

@@ -28,10 +28,17 @@ interface Group {
 
 let groups: Group[] = [];
 
+const monthDayFormatter = new Intl.DateTimeFormat("zh-CN", {
+	month: "2-digit",
+	day: "2-digit",
+	timeZone: "UTC",
+});
+
 function formatDate(date: Date | string) {
 	const d = typeof date === "string" ? new Date(date) : date;
-	const month = (d.getMonth() + 1).toString().padStart(2, "0");
-	const day = d.getDate().toString().padStart(2, "0");
+	const parts = monthDayFormatter.formatToParts(d);
+	const month = parts.find((p) => p.type === "month")?.value ?? "";
+	const day = parts.find((p) => p.type === "day")?.value ?? "";
 	return `${month}-${day}`;
 }
 
@@ -69,7 +76,7 @@ function filterAndGroupPosts() {
 	const grouped = filteredPosts.reduce(
 		(acc, post) => {
 			const date = typeof post.data.published === "string" ? new Date(post.data.published) : post.data.published;
-			const year = date.getFullYear();
+			const year = date.getUTCFullYear();
 			if (!acc[year]) {
 				acc[year] = [];
 			}
@@ -89,18 +96,21 @@ function filterAndGroupPosts() {
 	groups = groupedPostsArray;
 }
 
+let lastUrl = "";
+
 onMount(async () => {
 	// Initial filtering
+	lastUrl = window.location.href;
 	filterAndGroupPosts();
-	
+
 	// Listen for URL changes (e.g. when clicking tags)
 	window.addEventListener('popstate', filterAndGroupPosts);
 	window.addEventListener('hashchange', filterAndGroupPosts);
 	// Listen for custom tag filter change event
 	window.addEventListener('tagFilterChanged', filterAndGroupPosts);
-	
+
 	// Also listen for direct URL changes that might not trigger popstate
-	setInterval(() => {
+	pollTimer = window.setInterval(() => {
 		const currentUrl = window.location.href;
 		if (currentUrl !== lastUrl) {
 			lastUrl = currentUrl;
@@ -109,14 +119,17 @@ onMount(async () => {
 	}, 1000);
 });
 
-// Track last URL to detect changes
-let lastUrl = window.location.href;
+let pollTimer: number | null = null;
 
 // Clean up event listeners when component is destroyed
 onDestroy(() => {
 	window.removeEventListener('popstate', filterAndGroupPosts);
 	window.removeEventListener('hashchange', filterAndGroupPosts);
 	window.removeEventListener('tagFilterChanged', filterAndGroupPosts);
+	if (pollTimer !== null) {
+		window.clearInterval(pollTimer);
+		pollTimer = null;
+	}
 });
 </script>
 
@@ -153,7 +166,7 @@ onDestroy(() => {
                         <!-- dot and line -->
                         <div class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center">
                             <div
-                                    class="transition-all mx-auto w-1 h-1 rounded group-hover:h-5
+                                    class="transition-[height] mx-auto w-1 h-1 rounded group-hover:h-5
                        bg-[oklch(0.5_0.05_var(--hue))] group-hover:bg-[var(--primary)]
                        outline outline-4 z-50
                        outline-[var(--card-bg)]
@@ -165,7 +178,7 @@ onDestroy(() => {
                         <!-- post title -->
                         <div
                                 class="w-[70%] md:max-w-[65%] md:w-[65%] text-left font-bold
-                     group-hover:translate-x-1 transition-all group-hover:text-[var(--primary)]
+                     group-hover:translate-x-1 transition-[transform,color] group-hover:text-[var(--primary)]
                      text-75 pr-8 whitespace-nowrap overflow-ellipsis overflow-hidden"
                         >
                             {post.data.title}

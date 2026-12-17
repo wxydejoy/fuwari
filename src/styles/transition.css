@@ -1,6 +1,6 @@
 /* Page transition animations with Swup */
 html.is-changing .transition-swup-fade {
-    @apply transition-all duration-300
+    transition: opacity 300ms ease, transform 300ms ease;
 }
 html.is-animating .transition-swup-fade {
     @apply opacity-0 translate-y-4
@@ -32,6 +32,11 @@ html.is-animating .transition-swup-fade {
 }
 #swup-container {
     outline: none;
+}
+#swup-container:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+    border-radius: var(--radius-large);
 }
 #content-wrapper {
     animation-delay: var(--content-delay);

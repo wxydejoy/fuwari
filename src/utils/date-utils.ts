@@ -1,3 +1,10 @@
+const dateFormatter = new Intl.DateTimeFormat("en-CA", {
+	timeZone: "UTC",
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+});
+
 export function formatDateToYYYYMMDD(date: Date): string {
-	return date.toISOString().substring(0, 10);
+	return dateFormatter.format(date);
 }

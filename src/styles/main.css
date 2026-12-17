@@ -21,10 +21,15 @@
         @apply transition rounded-md p-1.5 -m-1.5 expand-animation;
     }
     .float-panel {
-        @apply top-[5.25rem] rounded-[var(--radius-large)] overflow-hidden bg-[var(--float-panel-bg)] transition shadow-xl dark:shadow-none
+        @apply top-[5.25rem] rounded-[var(--radius-large)] overflow-hidden bg-[var(--float-panel-bg)] shadow-xl dark:shadow-none;
+        visibility: visible;
+        overscroll-behavior: contain;
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0s;
     }
     .float-panel-closed {
-        @apply -translate-y-1 opacity-0 pointer-events-none
+        @apply -translate-y-1 opacity-0 pointer-events-none;
+        visibility: hidden;
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
     }
     .search-panel mark {
         @apply bg-transparent text-[var(--primary)]
@@ -132,7 +137,7 @@
     left: calc(50% - 1px);
     border-left: 2px dashed var(--line-color);
     pointer-events: none;
-    transition: all 0.3s;
+    transition: border-color 0.3s ease;
     transform: translateY(-50%);
 }
 
@@ -141,7 +146,7 @@
 }
 
 .custom-md spoiler {
-  @apply bg-[var(--codeblock-bg)] hover:bg-transparent px-1 py-0.5 overflow-hidden rounded-md transition-all duration-150;
+  @apply bg-[var(--codeblock-bg)] hover:bg-transparent px-1 py-0.5 overflow-hidden rounded-md transition-[background-color,color] duration-150;
 
   &:not(:hover) {
     color: var(--codeblock-bg);
@@ -149,4 +154,54 @@
         color: var(--codeblock-bg);
     }
   }
+}
+
+/* Global accessibility & polish (Web Interface Guidelines) */
+html {
+    color-scheme: light;
+}
+html.dark {
+    color-scheme: dark;
+}
+a, button, [role="button"], input, label, select, summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+h1, h2, h3, h4 {
+    text-wrap: balance;
+}
+.custom-md p, .custom-md li {
+    text-wrap: pretty;
+}
+.custom-md :where(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: 5.5rem;
+}
+.skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--card-bg);
+    color: var(--primary);
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.2);
+    transform: translateY(-200%);
+    transition: transform 0.2s ease;
+}
+.skip-link:focus-visible {
+    transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

@@ -1,5 +1,5 @@
 .scrollbar-base.os-scrollbar {
-    @apply transition-all;
+    @apply transition-[width,height];
     pointer-events: unset;
 
     &.os-scrollbar-horizontal {

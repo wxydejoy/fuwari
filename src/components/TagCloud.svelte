@@ -39,7 +39,7 @@ export let tags: Array<{ name: string; count: number }> = [];
 		{#each tags as tag}
 			<a
 				href={getTagUrl(tag.name)}
-				class="inline-block px-3 py-1 text-primary hover:bg-primary hover:text-white rounded-full transition-all duration-300 ease-in-out hover:scale-105"
+				class="inline-block px-3 py-1 text-primary hover:bg-primary hover:text-white rounded-full transition-[background-color,color,transform] duration-300 ease-in-out hover:scale-105 focus-visible:scale-105"
 				style={`font-size: ${getTagSize(tag.count)};`}
 				title={`查看包含标签 "${tag.name}" 的所有文章`}
 			>

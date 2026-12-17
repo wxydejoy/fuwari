@@ -52,6 +52,12 @@ export function applyThemeToDocument(theme: LIGHT_DARK_MODE) {
 	// Set ocean gradient background based on theme - fixed background with no scrolling
 	const bgStyle = isDarkMode ? 'var(--ocean-gradient-dark)' : 'var(--ocean-gradient-light)';
 	document.documentElement.style.background = bgStyle;
+
+	// Keep the browser chrome in sync with the active theme
+	const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+	if (themeColorMeta) {
+		themeColorMeta.setAttribute("content", isDarkMode ? "#1b1f24" : "#f3f6fb");
+	}
 	document.documentElement.style.backgroundAttachment = 'fixed';
 	document.documentElement.style.backgroundRepeat = 'no-repeat';
 	document.documentElement.style.backgroundSize = 'cover';

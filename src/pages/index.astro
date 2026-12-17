@@ -9,7 +9,7 @@ const pageTitle = `${siteConfig.title} - ${siteConfig.subtitle}`;
 ---
 
 <!doctype html>
-<html lang="zh-CN" class="landing-page" style="background:#05060d">
+<html lang="zh-CN" class="landing-page" style="background:#05060d;color-scheme:dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -160,26 +160,30 @@ const pageTitle = `${siteConfig.title} - ${siteConfig.subtitle}`;
               decoding="async"
             />
 
-            <div class="wiki-cover-terminal" aria-label="守岸人台词">
+            <div class="wiki-cover-terminal" role="group" aria-label="守岸人台词">
               <div class="wiki-cover-terminal-toolbar">
                 <div class="wiki-cover-terminal-tabs" role="tablist" aria-label="台词">
                   <button
                     type="button"
                     role="tab"
+                    id="tab-watch"
+                    aria-selected="true"
+                    aria-controls="install-code-panel"
+                    tabindex="0"
                     class="active"
                     data-codes="这个名字，足够契合我的存在。&#10;我的意义，只因你而成立。"
                   >
                     守望
                   </button>
-                  <button type="button" role="tab" data-codes="此岸是我存在的证明。&#10;星海尽头，我会等你。">
+                  <button type="button" role="tab" id="tab-shore" aria-selected="false" aria-controls="install-code-panel" tabindex="-1" data-codes="此岸是我存在的证明。&#10;星海尽头，我会等你。">
                     此岸
                   </button>
                 </div>
-                <button type="button" class="wiki-cover-copy" aria-label="复制">
-                  <span>抄录</span>
+                <button type="button" class="wiki-cover-copy">
+                  <span aria-live="polite">抄录</span>
                 </button>
               </div>
-              <pre><code id="install-code"><span>这个名字，足够契合我的存在。</span><span>我的意义，只因你而成立。</span></code></pre>
+              <pre role="tabpanel" id="install-code-panel" aria-labelledby="tab-watch" tabindex="0"><code id="install-code"><span>这个名字，足够契合我的存在。</span><span>我的意义，只因你而成立。</span></code></pre>
             </div>
           </section>
         </article>
@@ -193,6 +197,7 @@ const pageTitle = `${siteConfig.title} - ${siteConfig.subtitle}`;
         width="224"
         height="224"
         alt=""
+        loading="lazy"
         decoding="async"
       />
     </div>
@@ -209,18 +214,37 @@ const pageTitle = `${siteConfig.title} - ${siteConfig.subtitle}`;
         }
 
         const codeEl = document.getElementById("install-code");
-        const tabs = document.querySelectorAll(".wiki-cover-terminal-tabs button");
-        tabs.forEach(function (tab) {
+        const tabPanel = codeEl ? codeEl.closest('[role="tabpanel"]') : null;
+        const tabs = Array.prototype.slice.call(document.querySelectorAll(".wiki-cover-terminal-tabs button"));
+        function selectTab(tab) {
+          tabs.forEach(function (item) {
+            var selected = item === tab;
+            item.classList.toggle("active", selected);
+            item.setAttribute("aria-selected", selected ? "true" : "false");
+            item.tabIndex = selected ? 0 : -1;
+          });
+          if (tabPanel && tab.id) tabPanel.setAttribute("aria-labelledby", tab.id);
+          const lines = (tab.getAttribute("data-codes") || "").split("\n");
+          if (codeEl) {
+            codeEl.innerHTML = lines.map(function (line) {
+              return "<span>" + line + "</span>";
+            }).join("");
+          }
+        }
+        tabs.forEach(function (tab, index) {
           tab.addEventListener("click", function () {
-            tabs.forEach(function (item) {
-              item.classList.remove("active");
-            });
-            tab.classList.add("active");
-            const lines = (tab.getAttribute("data-codes") || "").split("\n");
-            if (codeEl) {
-              codeEl.innerHTML = lines.map(function (line) {
-                return "<span>" + line + "</span>";
-              }).join("");
+            selectTab(tab);
+          });
+          tab.addEventListener("keydown", function (event) {
+            var nextIndex = null;
+            if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+            else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+            else if (event.key === "Home") nextIndex = 0;
+            else if (event.key === "End") nextIndex = tabs.length - 1;
+            if (nextIndex !== null) {
+              event.preventDefault();
+              tabs[nextIndex].focus();
+              selectTab(tabs[nextIndex]);
             }
           });
         });

@@ -168,7 +168,8 @@ const bannerOffset =
 		<meta name="twitter:description" content={description || pageTitle}>
 		<meta name="twitter:image" content={ogImage}>
 
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#f3f6fb" />
 		<meta name="generator" content={Astro.generator} />
 		<!-- 文章图片来自图床，提前建连可省掉首图的一次 DNS + TLS -->
 		<link rel="preconnect" href="https://i.undf.cn" crossorigin />
@@ -210,6 +211,10 @@ const bannerOffset =
 			// Set ocean gradient background based on theme - fixed background with no scrolling
 			const bgStyle = isDarkMode ? 'var(--ocean-gradient-dark)' : 'var(--ocean-gradient-light)';
 			document.documentElement.style.background = bgStyle;
+			const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+			if (themeColorMeta) {
+				themeColorMeta.setAttribute('content', isDarkMode ? '#1b1f24' : '#f3f6fb');
+			}
 			document.documentElement.style.backgroundAttachment = 'fixed';
 			document.documentElement.style.backgroundRepeat = 'no-repeat';
 			document.documentElement.style.backgroundSize = 'cover';
@@ -249,6 +254,7 @@ const bannerOffset =
 	<body class=" min-h-screen transition " class:list={[{"is-home": isHomePage, "enable-banner": enableBanner}]}
 		  data-overlayscrollbars-initialize
 	>
+		<a href="#swup-container" class="skip-link" data-no-swup>跳到主要内容</a>
 		<ConfigCarrier></ConfigCarrier>
 		<slot />
 
@@ -674,6 +680,8 @@ let backToTopBtn = document.getElementById('back-to-top-btn');
 			// Get all banner image containers (divs with id starting with banner-image-)
 			const imageWrappers = carousel.querySelectorAll('[id^="banner-image-"]');
 			if (imageWrappers.length <= 1) return;
+			// 尊重系统的"减少动态效果"偏好，不自动轮播
+			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
 			let currentIndex = 0;
 			const interval = siteConfig.banner.carousel?.interval || 5000;
